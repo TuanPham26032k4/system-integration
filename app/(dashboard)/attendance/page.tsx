@@ -1,64 +1,98 @@
 'use client';
-
 import { useEffect, useState } from 'react';
-import { 
-    CheckCircle, 
-    AlertCircle, 
-    Calendar, 
-    Users, 
-    Search, 
-    Download, 
-    ArrowUpRight,
-    Clock
-} from 'lucide-react';
+import { CheckCircle, AlertCircle, Calendar, Users, Search, Download, ArrowUpRight, Clock, Loader2 } from 'lucide-react';
 import api from '@/services/api';
 
+
+// --- TYPES ---
 interface Attendance {
     id: number;
     name: string;
     month: string;
-    work_days: number;      // Số ngày đi làm thực tế
-    absent_days: number;    // Vắng không phép
-    leave_days: number;     // Nghỉ có phép
+    work_days: number;
+    absent_days: number;
+    leave_days: number;
     status: 'Good' | 'Warning';
-    total_working_days?: number; // Tổng ngày công chuẩn của tháng (ví dụ 22 hoặc 24)
+    total_working_days?: number;
 }
+
+// Giả lập danh sách các tháng có dữ liệu
+const MOCK_MONTHS = [
+    { label: 'Tháng 10/2025', value: '2025-10' },
+    { label: 'Tháng 09/2025', value: '2025-09' },
+    { label: 'Tháng 08/2025', value: '2025-08' },
+];
 
 export default function AttendancePage() {
     const [data, setData] = useState<Attendance[]>([]);
     const [loading, setLoading] = useState(true);
     const [searchTerm, setSearchTerm] = useState('');
+    const [exporting, setExporting] = useState(false);
+    
+    // State quản lý tháng hiện tại đang xem và xuất báo cáo
+    const [selectedMonth, setSelectedMonth] = useState(MOCK_MONTHS[0].value); 
 
-    // Load dữ liệu
-    useEffect(() => {
-        // Giả lập dữ liệu nếu API chưa sẵn sàng (để bạn thấy giao diện đẹp ngay)
-        // Trong thực tế, bạn giữ nguyên api.get('/attendance')
-        api.get('/attendance')
-            .then(res => setData(res.data))
-            .catch(() => {
-                // Fallback data demo
-                setData([
-                    { id: 1, name: 'Nguyễn Văn A', month: '10/2025', work_days: 22, absent_days: 0, leave_days: 0, status: 'Good', total_working_days: 22 },
-                    { id: 2, name: 'Trần Thị B', month: '10/2025', work_days: 20, absent_days: 0, leave_days: 2, status: 'Good', total_working_days: 22 },
-                    { id: 3, name: 'Lê Văn C', month: '10/2025', work_days: 15, absent_days: 5, leave_days: 2, status: 'Warning', total_working_days: 22 },
-                ]);
-            })
-            .finally(() => setLoading(false));
-    }, []);
+    // --- API CALLS ---
+    const fetchData = async (month: string) => {
+        setLoading(true);
+        try {
+            // Thêm filter tháng khi gọi API danh sách
+            const res = await api.get(`/attendance?month=${month}`); 
+            setData(res.data);
+        } catch (err) {
+            // Dữ liệu fallback
+            setData([
+                { id: 1, name: 'Nguyễn Văn A', month: month, work_days: 22, absent_days: 0, leave_days: 0, status: 'Good', total_working_days: 22 },
+                { id: 2, name: 'Trần Thị B', month: month, work_days: 20, absent_days: 0, leave_days: 2, status: 'Good', total_working_days: 22 },
+                { id: 3, name: 'Lê Văn C', month: month, work_days: 15, absent_days: 5, leave_days: 2, status: 'Warning', total_working_days: 22 },
+            ]);
+        } finally { 
+            setLoading(false); 
+        }
+    };
 
-    // Lọc dữ liệu theo tìm kiếm
+    useEffect(() => { 
+        fetchData(selectedMonth); 
+    }, [selectedMonth]); // Reload khi tháng thay đổi
+
+    // --- EXPORT HANDLER ---
+    const handleExport = async () => {
+        setExporting(true);
+        try {
+            // Gọi API Export với tham số tháng đã chọn
+            const response = await api.get(`/attendance/export?month=${selectedMonth}`, {
+                responseType: 'blob', 
+            });
+
+            // Tải file về (Logic giống như trang Payroll)
+            const url = window.URL.createObjectURL(new Blob([response.data]));
+            const link = document.createElement('a');
+            link.href = url;
+            link.setAttribute('download', `BaoCaoChamCong_${selectedMonth}.xlsx`);
+            document.body.appendChild(link);
+            link.click();
+            
+            link.parentNode?.removeChild(link);
+            window.URL.revokeObjectURL(url);
+            alert("Xuất báo cáo thành công!");
+
+        } catch (error: any) {
+            alert(`Lỗi xuất báo cáo: ${error.response?.data?.detail || "Lỗi kết nối server"}`);
+        } finally {
+            setExporting(false);
+        }
+    };
+
     const filteredData = data.filter(item => 
         item.name.toLowerCase().includes(searchTerm.toLowerCase())
     );
 
-    // Helper: Tạo avatar từ tên (VD: Nguyen Van A -> NA)
     const getInitials = (name: string) => {
         const names = name.split(' ');
         if (names.length >= 2) return `${names[0][0]}${names[names.length - 1][0]}`;
         return name[0];
     };
 
-    // Helper: Tính % đi làm
     const calculateRate = (worked: number, total: number = 22) => {
         return Math.min(100, Math.round((worked / total) * 100));
     };
@@ -75,24 +109,43 @@ export default function AttendancePage() {
             {/* --- HEADER SECTION --- */}
             <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
                 <div>
-                    <h1 className="text-2xl font-bold text-gray-800">Quản lý Chấm công</h1>
-                    <p className="text-gray-500 text-sm mt-1">Theo dõi ngày công, nghỉ phép và chuyên cần của nhân viên.</p>
+                    <h1 className="text-2xl font-bold text-gray-800 flex items-center gap-2">
+                        <Calendar className="text-blue-600"/> Quản lý Chấm công
+                    </h1>
+                    <p className="text-gray-500 text-sm mt-1">
+                        Theo dõi ngày công, nghỉ phép và chuyên cần của nhân viên.
+                    </p>
                 </div>
                 
                 <div className="flex gap-3">
-                    <button className="flex items-center gap-2 bg-white px-4 py-2 rounded-lg border border-gray-200 text-sm font-medium text-gray-600 hover:bg-gray-50 shadow-sm transition-all">
-                        <Calendar size={18} className="text-blue-600"/> 
-                        <span>Tháng 10/2025</span>
-                    </button>
-                    <button className="flex items-center gap-2 bg-blue-600 px-4 py-2 rounded-lg text-sm font-medium text-white hover:bg-blue-700 shadow-md shadow-blue-200 transition-all">
-                        <Download size={18}/> Xuất báo cáo
+                    {/* DROP DOWN CHỌN THÁNG */}
+                    <div className="relative">
+                        <select
+                            value={selectedMonth}
+                            onChange={(e) => setSelectedMonth(e.target.value)}
+                            className="appearance-none bg-white px-4 py-2.5 rounded-xl border border-gray-200 text-sm font-medium text-gray-700 hover:bg-gray-50 shadow-sm cursor-pointer focus:ring-2 focus:ring-blue-500 focus:outline-none pr-10"
+                        >
+                            {MOCK_MONTHS.map(m => (
+                                <option key={m.value} value={m.value}>{m.label}</option>
+                            ))}
+                        </select>
+                        <Calendar size={18} className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 pointer-events-none"/>
+                    </div>
+
+                    {/* NÚT XUẤT BÁO CÁO */}
+                    <button 
+                        onClick={handleExport}
+                        disabled={exporting}
+                        className="flex items-center gap-2 bg-blue-600 hover:bg-blue-700 text-white px-5 py-2.5 rounded-xl text-sm font-medium shadow-md shadow-blue-200 transition-all disabled:opacity-70 disabled:cursor-not-allowed"
+                    >
+                        {exporting ? <Loader2 size={18} className="animate-spin"/> : <Download size={18}/>} 
+                        {exporting ? "Đang xuất..." : "Xuất báo cáo"}
                     </button>
                 </div>
             </div>
 
-            {/* --- STATS CARDS --- */}
+            {/* --- STATS CARDS (Giữ nguyên) --- */}
             <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-                {/* Card 1: Tổng nhân viên */}
                 <div className="bg-white p-6 rounded-2xl shadow-sm border border-gray-100 relative overflow-hidden group hover:shadow-md transition-all">
                     <div className="flex justify-between items-start">
                         <div>
@@ -103,12 +156,8 @@ export default function AttendancePage() {
                             <Users size={24}/>
                         </div>
                     </div>
-                    <div className="mt-4 flex items-center gap-2 text-xs text-green-600 bg-green-50 w-fit px-2 py-1 rounded-md">
-                        <ArrowUpRight size={14}/> +2 nhân viên mới
-                    </div>
                 </div>
 
-                {/* Card 2: Chuyên cần tốt */}
                 <div className="bg-white p-6 rounded-2xl shadow-sm border border-gray-100 relative overflow-hidden group hover:shadow-md transition-all">
                     <div className="flex justify-between items-start">
                         <div>
@@ -121,12 +170,8 @@ export default function AttendancePage() {
                             <CheckCircle size={24}/>
                         </div>
                     </div>
-                    <div className="mt-4 w-full bg-gray-100 rounded-full h-1.5">
-                        <div className="bg-green-500 h-1.5 rounded-full" style={{ width: '85%' }}></div>
-                    </div>
                 </div>
 
-                {/* Card 3: Cảnh báo */}
                 <div className="bg-white p-6 rounded-2xl shadow-sm border border-gray-100 relative overflow-hidden group hover:shadow-md transition-all">
                     <div className="flex justify-between items-start">
                         <div>
@@ -139,18 +184,14 @@ export default function AttendancePage() {
                             <AlertCircle size={24}/>
                         </div>
                     </div>
-                    <div className="mt-4 text-xs text-orange-600 bg-orange-50 px-2 py-1 rounded-md w-fit">
-                        Vắng không phép {'>'} 3 ngày
-                    </div>
                 </div>
             </div>
 
-            {/* --- TABLE SECTION --- */}
+            {/* --- TABLE SECTION (Giữ nguyên) --- */}
             <div className="bg-white rounded-2xl shadow-sm border border-gray-100 flex flex-col">
                 
-                {/* Toolbar */}
                 <div className="p-5 border-b border-gray-100 flex justify-between items-center bg-gray-50/50 rounded-t-2xl">
-                    <h3 className="font-bold text-gray-700">Chi tiết bảng công</h3>
+                    <h3 className="font-bold text-gray-700">Chi tiết bảng công - {MOCK_MONTHS.find(m => m.value === selectedMonth)?.label}</h3>
                     <div className="relative">
                         <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" size={18} />
                         <input 
@@ -163,7 +204,6 @@ export default function AttendancePage() {
                     </div>
                 </div>
 
-                {/* Table */}
                 <div className="overflow-x-auto">
                     <table className="w-full text-left border-collapse">
                         <thead>
@@ -180,7 +220,6 @@ export default function AttendancePage() {
                                 const rate = calculateRate(item.work_days, item.total_working_days || 22);
                                 return (
                                     <tr key={item.id} className="hover:bg-blue-50/30 transition-colors group">
-                                        {/* Cột Nhân viên */}
                                         <td className="p-5">
                                             <div className="flex items-center gap-3">
                                                 <div className="w-10 h-10 rounded-full bg-gradient-to-br from-blue-500 to-indigo-600 text-white flex items-center justify-center font-bold text-sm shadow-sm">
@@ -194,8 +233,6 @@ export default function AttendancePage() {
                                                 </div>
                                             </div>
                                         </td>
-
-                                        {/* Cột Tiến độ */}
                                         <td className="p-5">
                                             <div className="flex flex-col items-center gap-1">
                                                 <span className="font-bold text-gray-700">{item.work_days} <span className="text-gray-400 font-normal">/ {item.total_working_days || 22}</span></span>
@@ -207,26 +244,20 @@ export default function AttendancePage() {
                                                 </div>
                                             </div>
                                         </td>
-
-                                        {/* Cột Nghỉ phép */}
                                         <td className="p-5 text-center">
                                             <span className={`inline-block px-3 py-1 rounded-lg text-xs font-medium ${item.leave_days > 0 ? 'bg-gray-100 text-gray-700' : 'text-gray-300'}`}>
                                                 {item.leave_days} ngày
                                             </span>
                                         </td>
-
-                                        {/* Cột Vắng không phép */}
-                                        <td className="p-5 text-center">
+                                        <td className="p-5 text-center font-bold">
                                             {item.absent_days > 0 ? (
                                                 <span className="inline-flex items-center gap-1 px-3 py-1 rounded-lg bg-red-50 text-red-600 text-xs font-bold border border-red-100 animate-pulse">
                                                     <AlertCircle size={12}/> {item.absent_days} ngày
                                                 </span>
                                             ) : (
-                                                <span className="text-gray-300">-</span>
+                                                <span className="text-gray-300">0</span>
                                             )}
                                         </td>
-
-                                        {/* Cột Trạng thái */}
                                         <td className="p-5 text-center">
                                             {item.status === 'Good' ? 
                                                 <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold bg-green-50 text-green-700 border border-green-200">
@@ -244,7 +275,7 @@ export default function AttendancePage() {
                             {filteredData.length === 0 && (
                                 <tr>
                                     <td colSpan={5} className="p-10 text-center text-gray-500">
-                                        Không tìm thấy nhân viên nào phù hợp.
+                                        Không tìm thấy dữ liệu chấm công cho tháng này.
                                     </td>
                                 </tr>
                             )}
@@ -252,14 +283,10 @@ export default function AttendancePage() {
                     </table>
                 </div>
                 
-                {/* Footer Table (Pagination mockup) */}
                 <div className="p-4 border-t border-gray-100 flex justify-between items-center text-xs text-gray-500">
                     <span>Hiển thị {filteredData.length} kết quả</span>
                     <div className="flex gap-1">
-                        <button className="px-3 py-1 border rounded hover:bg-gray-50 disabled:opacity-50" disabled>Trước</button>
                         <button className="px-3 py-1 border rounded bg-blue-50 text-blue-600 border-blue-100">1</button>
-                        <button className="px-3 py-1 border rounded hover:bg-gray-50">2</button>
-                        <button className="px-3 py-1 border rounded hover:bg-gray-50">Tiếp</button>
                     </div>
                 </div>
             </div>

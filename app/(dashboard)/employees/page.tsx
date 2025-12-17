@@ -171,7 +171,7 @@ export default function EmployeeListPage() {
                     
                     <button 
                         onClick={openCreateModal}
-                        className="flex items-center gap-2 bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white px-5 py-2.5 rounded-xl transition shadow-lg shadow-blue-200 font-medium transform active:scale-95 whitespace-nowrap"
+                        className="flex items-center gap-2 bg-linear-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white px-5 py-2.5 rounded-xl transition shadow-lg shadow-blue-200 font-medium transform active:scale-95 whitespace-nowrap"
                     >
                         <Plus size={20} /> <span className="hidden sm:inline">Thêm nhân viên</span>
                     </button>
@@ -199,7 +199,7 @@ export default function EmployeeListPage() {
                                     
                                     <td className="p-5">
                                         <div className="flex items-center gap-4">
-                                            <div className="w-10 h-10 rounded-full bg-gradient-to-br from-blue-100 to-indigo-100 text-blue-600 flex items-center justify-center font-bold shadow-sm border border-white">
+                                            <div className="w-10 h-10 rounded-full bg-linear-to-br from-blue-100 to-indigo-100 text-blue-600 flex items-center justify-center font-bold shadow-sm border border-white">
                                                 {emp.name.charAt(0)}
                                             </div>
                                             <div>

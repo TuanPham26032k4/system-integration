@@ -86,7 +86,7 @@ export default function ProfilePage() {
                                 {/* Avatar Section */}
                                 <div className="flex flex-col sm:flex-row items-center gap-6 mb-10 pb-8 border-b border-gray-100">
                                     <div className="relative group cursor-pointer">
-                                        <div className="w-24 h-24 bg-gradient-to-br from-blue-100 to-indigo-100 rounded-full flex items-center justify-center text-3xl font-bold text-blue-600 border-4 border-white shadow-md group-hover:shadow-lg transition-all">
+                                        <div className="w-24 h-24 bg-linear-to-br from-blue-100 to-indigo-100 rounded-full flex items-center justify-center text-3xl font-bold text-blue-600 border-4 border-white shadow-md group-hover:shadow-lg transition-all">
                                             {profile.avatar ? <img src={profile.avatar} alt="Avatar" className="w-full h-full rounded-full object-cover"/> : "A"}
                                         </div>
                                         <div className="absolute inset-0 bg-black/40 rounded-full flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">

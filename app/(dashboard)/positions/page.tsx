@@ -199,7 +199,7 @@ export default function PositionsPage() {
                             
                             <div className="w-full h-2 bg-gray-200 rounded-full overflow-hidden">
                                 <div 
-                                    className="h-full bg-gradient-to-r from-blue-400 to-indigo-600 rounded-full" 
+                                    className="h-full bg-linear-to-r from-blue-400 to-indigo-600 rounded-full" 
                                     style={{ width: `${getSalaryWidth(pos.max_salary)}%` }}
                                 ></div>
                             </div>

@@ -110,7 +110,7 @@ export default function LoginPage() {
                             type="submit"
                             disabled={loading}
                             className={`w-full flex items-center justify-center gap-2 py-3.5 rounded-xl font-bold text-white shadow-lg shadow-blue-500/30 transition-all transform active:scale-[0.98] 
-                            ${loading ? 'bg-blue-400 cursor-not-allowed' : 'bg-gradient-to-r from-blue-600 to-blue-700 hover:to-blue-800 hover:shadow-blue-600/40'}`}
+                            ${loading ? 'bg-blue-400 cursor-not-allowed' : 'bg-linear-to-r from-blue-600 to-blue-700 hover:to-blue-800 hover:shadow-blue-600/40'}`}
                         >
                             {loading ? (
                                 <>Đang xử lý...</>
@@ -131,7 +131,7 @@ export default function LoginPage() {
             </div>
 
             {/* --- CỘT PHẢI: BANNER --- */}
-            <div className="hidden md:flex md:w-1/2 relative overflow-hidden bg-gradient-to-br from-blue-900 via-blue-800 to-indigo-900 text-white flex-col items-center justify-center p-12 text-center">
+            <div className="hidden md:flex md:w-1/2 relative overflow-hidden bg-linear-to-br from-blue-900 via-blue-800 to-indigo-900 text-white flex-col items-center justify-center p-12 text-center">
                 {/* Decorative circles */}
                 <div className="absolute top-0 right-0 -mr-20 -mt-20 w-80 h-80 rounded-full bg-blue-500 opacity-10 blur-3xl"></div>
                 <div className="absolute bottom-0 left-0 -ml-20 -mb-20 w-80 h-80 rounded-full bg-purple-500 opacity-10 blur-3xl"></div>

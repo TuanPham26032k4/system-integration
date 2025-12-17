@@ -72,7 +72,7 @@ export default function EmployeeDetailPage({ params }: { params: Promise<{ id: s
         
         <div className="flex flex-col md:flex-row gap-6 items-start relative z-10">
             {/* Avatar */}
-            <div className="w-24 h-24 rounded-full bg-gradient-to-br from-blue-500 to-indigo-600 flex items-center justify-center text-4xl font-bold text-white shadow-lg">
+            <div className="w-24 h-24 rounded-full bg-linear-to-br from-blue-500 to-indigo-600 flex items-center justify-center text-4xl font-bold text-white shadow-lg">
                 {info.name.charAt(0)}
             </div>
 

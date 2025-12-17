@@ -227,7 +227,7 @@ export default function DashboardPage() {
                         </div>
 
                         {/* Recent Activity (Mobile/Tablet view) */}
-                         <div className="bg-gradient-to-br from-indigo-600 to-blue-700 rounded-2xl p-6 text-white shadow-lg">
+                         <div className="bg-linear-to-br from-indigo-600 to-blue-700 rounded-2xl p-6 text-white shadow-lg">
                             <h3 className="text-lg font-bold mb-4 flex items-center gap-2">
                                 <TrendingUp className="text-yellow-300"/> Hiệu suất
                             </h3>
@@ -264,7 +264,7 @@ export default function DashboardPage() {
                                 <div key={activity.id} className="flex gap-4 relative">
                                     {/* Connecting Line */}
                                     {idx !== recentActivities.length - 1 && (
-                                        <div className="absolute left-5 top-10 bottom-[-24px] w-0.5 bg-gray-100"></div>
+                                        <div className="absolute left-5 top-10 -bottom-6 w-0.5 bg-gray-100"></div>
                                     )}
                                     
                                     <div className={`w-10 h-10 rounded-full flex items-center justify-center shrink-0 border-4 border-white shadow-sm z-10

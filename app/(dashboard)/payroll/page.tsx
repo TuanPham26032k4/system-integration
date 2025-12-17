@@ -138,7 +138,7 @@ export default function PayrollPage() {
                         onClick={handleCalculate}
                         disabled={calculating}
                         className={`flex items-center gap-2 px-5 py-2.5 rounded-xl text-white font-bold transition shadow-lg shadow-green-200 transform active:scale-95 
-                        ${calculating ? 'bg-gray-400 cursor-not-allowed' : 'bg-gradient-to-r from-green-600 to-teal-600 hover:from-green-700 hover:to-teal-700'}`}
+                        ${calculating ? 'bg-gray-400 cursor-not-allowed' : 'bg-linear-to-r from-green-600 to-teal-600 hover:from-green-700 hover:to-teal-700'}`}
                     >
                         {calculating ? <Loader2 size={18} className="animate-spin"/> : <Calculator size={18} />}
                         {calculating ? "Đang xử lý..." : "Tính lương tự động"}
